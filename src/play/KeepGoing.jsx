@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { quotes, imageCaptions } from '../data/hobbies.js';
 import { inspirationAlts } from '../data/inspiration.js';
@@ -115,6 +115,7 @@ function QuoteBody({ item }) {
 
 function Lightbox({ items, index, setIndex }) {
   const item = items[index];
+  const closeBtn = useRef(null);
   const close = useCallback(() => setIndex(-1), [setIndex]);
   const step = useCallback((d) => setIndex((index + d + items.length) % items.length), [index, items.length, setIndex]);
 
@@ -130,6 +131,13 @@ function Lightbox({ items, index, setIndex }) {
     return () => { removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
   }, [close, step]);
 
+  // Move focus into the dialog on open, and hand it back to the card on close.
+  useEffect(() => {
+    const opener = document.activeElement;
+    closeBtn.current?.focus();
+    return () => opener?.focus?.();
+  }, []);
+
   return createPortal(
     <div className="lightbox" role="dialog" aria-modal="true" onClick={close}>
       <button className="lightbox__nav lightbox__nav--prev" onClick={(e) => { e.stopPropagation(); step(-1); }} aria-label="Previous">‹</button>
@@ -144,7 +152,7 @@ function Lightbox({ items, index, setIndex }) {
         )}
       </figure>
       <button className="lightbox__nav lightbox__nav--next" onClick={(e) => { e.stopPropagation(); step(1); }} aria-label="Next">›</button>
-      <button className="lightbox__close" onClick={close} aria-label="Close">✕</button>
+      <button ref={closeBtn} className="lightbox__close" onClick={close} aria-label="Close">✕</button>
       <span className="lightbox__count">{String(index + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}</span>
     </div>,
     document.querySelector('.play') || document.body

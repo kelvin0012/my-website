@@ -126,9 +126,8 @@ export function IntentTerminal() {
       const wait = (ms) => new Promise(r => { t = setTimeout(r, reduce ? 0 : ms); });
       for (let n = 0; alive; n++) {
         const c = CHATS[n % CHATS.length];
-        const base = [];
         for (let i = 1; i <= c.msg.length && alive; i++) {
-          setLines([...base, { k: 'u', t: '> user: ' + c.msg.slice(0, i) }]);
+          setLines([{ k: 'u', t: '> user: ' + c.msg.slice(0, i) }]);
           await wait(28);
         }
         await wait(350);

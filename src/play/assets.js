@@ -24,7 +24,3 @@ export const characters = sorted(charFiles)
     return { key, src, game, name: rest.join(' ').replace(/_+/g, ' ').trim(), ...(characterInfo[key] || {}) };
   })
   .filter(Boolean);
-
-/** Keep Going wall images. */
-const inspFiles = import.meta.glob('../assets/inspiration/*.{png,jpg,jpeg,webp,avif,gif}', { eager: true, import: 'default' });
-export const inspiration = sorted(inspFiles).map(([path, src]) => ({ name: stem(path), src }));

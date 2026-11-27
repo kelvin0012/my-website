@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { profile, experience, projects, skills, extraTech, certifications, recognition } from '../data/professional.js';
 import { useRevealAll, useScrollProgress } from '../hooks/useReveal.js';
+import { useScrollSpy } from '../hooks/useScrollSpy.js';
 import { Tilt } from '../shared/Tilt.jsx';
 import { useRoute } from '../shared/Router.jsx';
 import { LinkedInIcon, GitHubIcon, MailIcon, ArrowIcon, GamepadIcon } from '../shared/Icons.jsx';
@@ -14,6 +15,7 @@ const NAV = [
   ['skills', 'Skills'],
   ['contact', 'Contact'],
 ];
+const NAV_IDS = NAV.map(([id]) => id);
 
 const scrollToId = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
@@ -43,31 +45,10 @@ export function ProSite() {
 /* ───────── NAV ───────── */
 function ProNav() {
   const [scrolled, setScrolled] = useState(false);
-  const [active, setActive] = useState('');
   const [open, setOpen] = useState(false);
   const bar = useRef(null);
-
-  useEffect(() => {
-    let raf = 0;
-    const onScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        const h = document.documentElement.scrollHeight - innerHeight;
-        bar.current && (bar.current.style.transform = `scaleX(${h > 0 ? scrollY / h : 0})`);
-        setScrolled(scrollY > 24);
-        let cur = '';
-        for (const [id] of NAV) {
-          const el = document.getElementById(id);
-          if (el && el.getBoundingClientRect().top < innerHeight * 0.4) cur = id;
-        }
-        setActive(cur);
-      });
-    };
-    onScroll();
-    addEventListener('scroll', onScroll, { passive: true });
-    return () => removeEventListener('scroll', onScroll);
-  }, []);
+  const onProgress = useCallback(() => setScrolled(scrollY > 24), []);
+  const active = useScrollSpy(NAV_IDS, 0.4, bar, onProgress);
 
   const jump = (id) => { setOpen(false); scrollToId(id); };
 
@@ -102,21 +83,24 @@ function Hero() {
     return () => clearInterval(t);
   }, []);
 
-  // Aurora follows the pointer (smoothed)
+  // Aurora follows the pointer (smoothed). The loop sleeps once it catches up; pointer/scroll wake it.
   useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; // CSS defaults keep it static
     const el = ref.current;
-    let tx = 0.5, ty = 0.4, x = tx, y = ty, raf;
-    const move = (e) => { tx = e.clientX / innerWidth; ty = e.clientY / innerHeight; };
+    let tx = 0.5, ty = 0.4, x = tx, y = ty, raf = 0;
     const loop = () => {
       x += (tx - x) * 0.05; y += (ty - y) * 0.05;
       el.style.setProperty('--ax', `${x * 100}%`);
       el.style.setProperty('--ay', `${y * 100}%`);
       el.style.setProperty('--sy', `${Math.min(scrollY, 900)}px`);
-      raf = requestAnimationFrame(loop);
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.001 ? requestAnimationFrame(loop) : 0;
     };
-    loop();
+    const wake = () => { if (!raf) raf = requestAnimationFrame(loop); };
+    const move = (e) => { tx = e.clientX / innerWidth; ty = e.clientY / innerHeight; wake(); };
+    wake();
     addEventListener('pointermove', move, { passive: true });
-    return () => { cancelAnimationFrame(raf); removeEventListener('pointermove', move); };
+    addEventListener('scroll', wake, { passive: true });
+    return () => { cancelAnimationFrame(raf); removeEventListener('pointermove', move); removeEventListener('scroll', wake); };
   }, []);
 
   const first = 'KELVIN';

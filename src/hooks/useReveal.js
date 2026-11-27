@@ -60,6 +60,3 @@ export function useScrollProgress(ref) {
   }, [ref]);
   return p;
 }
-
-export const prefersReducedMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

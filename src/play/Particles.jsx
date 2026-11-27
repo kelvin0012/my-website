@@ -23,6 +23,7 @@ export function Particles({ density = 0.00011, colors = DEFAULT_COLORS }) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const n = Math.round(w * h * density);
       parts = Array.from({ length: n }, () => spawn(true));
+      if (reduce) draw(); // resizing clears the canvas and no loop redraws it
     };
     const spawn = (anywhere) => ({
       x: Math.random() * w,

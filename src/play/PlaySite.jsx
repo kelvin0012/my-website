@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { player, games } from '../data/hobbies.js';
 import { useRevealAll } from '../hooks/useReveal.js';
+import { useScrollSpy } from '../hooks/useScrollSpy.js';
 import { useRoute } from '../shared/Router.jsx';
 import { Boot } from './Boot.jsx';
 import { Particles } from './Particles.jsx';
@@ -17,6 +18,7 @@ const SECTIONS = [
   ...(characters.length || import.meta.env.DEV ? [{ id: 'roster', label: 'Party' }] : []),
   { id: 'keep-going', label: 'Keep Going' },
 ];
+const SECTION_IDS = SECTIONS.map(s => s.id);
 
 const jump = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
@@ -63,32 +65,10 @@ function useSectionCursor() {
 /* ───────── HUD: top bar with XP (scroll) bar and section nav ───────── */
 function Hud() {
   const xp = useRef(null);
-  const [active, setActive] = useState('');
   const [lvl, setLvl] = useState(player.level);
   const { go } = useRoute();
-
-  useEffect(() => {
-    let raf = 0;
-    const onScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        const h = document.documentElement.scrollHeight - innerHeight;
-        const p = h > 0 ? scrollY / h : 0;
-        if (xp.current) xp.current.style.transform = `scaleX(${p})`;
-        setLvl(player.level + Math.floor(p * 5));
-        let cur = '';
-        for (const s of SECTIONS) {
-          const el = document.getElementById(s.id);
-          if (el && el.getBoundingClientRect().top < innerHeight * 0.45) cur = s.id;
-        }
-        setActive(cur);
-      });
-    };
-    onScroll();
-    addEventListener('scroll', onScroll, { passive: true });
-    return () => removeEventListener('scroll', onScroll);
-  }, []);
+  const onProgress = useCallback((p) => setLvl(player.level + Math.floor(p * 5)), []);
+  const active = useScrollSpy(SECTION_IDS, 0.45, xp, onProgress);
 
   return (
     <header className="hud">
