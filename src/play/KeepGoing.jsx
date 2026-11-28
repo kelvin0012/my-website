@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { quotes, imageCaptions } from '../data/hobbies.js';
 import { inspirationAlts } from '../data/inspiration.js';
 import { Tilt } from '../shared/Tilt.jsx';
@@ -115,33 +114,25 @@ function QuoteBody({ item }) {
 
 function Lightbox({ items, index, setIndex }) {
   const item = items[index];
-  const closeBtn = useRef(null);
-  const close = useCallback(() => setIndex(-1), [setIndex]);
-  const step = useCallback((d) => setIndex((index + d + items.length) % items.length), [index, items.length, setIndex]);
+  const dialog = useRef(null);
+  const close = () => setIndex(-1);
+  const step = (d) => setIndex((index + d + items.length) % items.length);
 
-  useEffect(() => {
-    const onKey = (e) => {
-      if (e.key === 'Escape') close();
-      if (e.key === 'ArrowRight') step(1);
-      if (e.key === 'ArrowLeft') step(-1);
-    };
-    addEventListener('keydown', onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
-  }, [close, step]);
-
-  // Move focus into the dialog on open, and hand it back to the card on close.
-  useEffect(() => {
-    const opener = document.activeElement;
-    closeBtn.current?.focus();
-    return () => opener?.focus?.();
+  // showModal() makes the page inert, traps focus and handles Escape. Layout cleanup closes the dialog
+  // while it is still in the DOM, so the browser hands focus back to the card that opened it.
+  useLayoutEffect(() => {
+    const d = dialog.current;
+    if (!d.open) d.showModal();
+    return () => d.close();
   }, []);
 
-  return createPortal(
-    <div className="lightbox" role="dialog" aria-modal="true" onClick={close}>
-      <button className="lightbox__nav lightbox__nav--prev" onClick={(e) => { e.stopPropagation(); step(-1); }} aria-label="Previous">‹</button>
-      <figure className="lightbox__stage" key={index} onClick={(e) => e.stopPropagation()}>
+  return (
+    <dialog className="lightbox" ref={dialog} onClick={(e) => e.target === e.currentTarget && close()}
+      onCancel={(e) => { e.preventDefault(); close(); }}
+      onKeyDown={(e) => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); }}>
+      <button className="lightbox__close" onClick={close} aria-label="Close">✕</button>
+      <button className="lightbox__nav lightbox__nav--prev" onClick={() => step(-1)} aria-label="Previous">‹</button>
+      <figure className="lightbox__stage" key={index}>
         {item.type === 'img' ? (
           <>
             <img src={item.src} alt={item.alt} />
@@ -151,10 +142,8 @@ function Lightbox({ items, index, setIndex }) {
           <div className={`card card--${item.style} card--big`}><QuoteBody item={item} /></div>
         )}
       </figure>
-      <button className="lightbox__nav lightbox__nav--next" onClick={(e) => { e.stopPropagation(); step(1); }} aria-label="Next">›</button>
-      <button ref={closeBtn} className="lightbox__close" onClick={close} aria-label="Close">✕</button>
+      <button className="lightbox__nav lightbox__nav--next" onClick={() => step(1)} aria-label="Next">›</button>
       <span className="lightbox__count">{String(index + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}</span>
-    </div>,
-    document.querySelector('.play') || document.body
+    </dialog>
   );
 }

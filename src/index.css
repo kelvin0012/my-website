@@ -36,6 +36,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 mark { background: none; color: inherit; }
 ::selection { background: var(--a1); color: #fff; }
 
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
 :focus-visible { outline: 2px solid var(--a2); outline-offset: 3px; border-radius: 4px; }
 
 /* thin scrollbar */

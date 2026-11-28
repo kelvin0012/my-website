@@ -1,17 +1,4 @@
-/**
- * PLAY MODE CONTENT
- * =================
- * Images are NOT bundled. Drop your own into these folders and they're picked up automatically:
- *
- *   src/assets/games/rift/       League of Legends scenes  (used by League lessons, in file-name order)
- *   src/assets/games/rivals/     Marvel Rivals scenes
- *   src/assets/games/facility/   SCP: Secret Laboratory scenes
- *   src/assets/characters/       Character art. Name files  <game>__<Character Name>.png
- *                                e.g.  rift__Ahri.png   rivals__Spider-Man.webp   facility__SCP-173.jpg
- *   src/assets/inspiration/      Keep Going wall images
- *
- * Anything without an image simply doesn't render an image. No placeholders ship to production.
- */
+/** PLAY MODE CONTENT. Keep Going wall images live in src/assets/inspiration/ and are picked up automatically. */
 
 export const player = {
   tag: 'KELVIN',
@@ -111,13 +98,6 @@ export const lessons = [
     tags: ['UNIHACK', 'Hackathons', 'Prototyping'],
   },
 ];
-
-/** Optional details for characters, keyed by "<game>__<Name>" file stem. */
-export const characterInfo = {
-  // 'rift__Ahri': { role: 'Mage · Mid', line: 'My comfort pick when I need to carry.' },
-  // 'rivals__Spider-Man': { role: 'Duelist', line: 'Mobility first, questions later.' },
-  // 'facility__SCP-173': { role: 'SCP', line: 'Do not blink.' },
-};
 
 /** Little sparks of inspiration scattered through the journey. */
 export const whispers = [
