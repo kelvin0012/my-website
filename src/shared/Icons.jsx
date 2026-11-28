@@ -15,6 +15,3 @@ export const ArrowIcon = (p) => (
 export const GamepadIcon = (p) => (
   <svg {...base} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" {...p}><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-3.95 3.4l-.9 6.2A2.6 2.6 0 0 0 6.5 16.7L8.5 15h7l2 1.7a2.6 2.6 0 0 0 4.65-2.1l-.9-6.2A4 4 0 0 0 17.3 5Z"/></svg>
 );
-export const BriefcaseIcon = (p) => (
-  <svg {...base} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" {...p}><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>
-);

@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { profile, experience, projects, skills, extraTech, certifications, recognition } from '../data/professional.js';
-import { useRevealAll, useScrollProgress } from '../hooks/useReveal.js';
-import { useScrollSpy } from '../hooks/useScrollSpy.js';
+import { useRevealAll } from '../hooks/useRevealAll.js';
+import { useScrollProgress, useScrollSpy } from '../hooks/useScroll.js';
 import { Tilt } from '../shared/Tilt.jsx';
 import { useRoute } from '../shared/Router.jsx';
 import { LinkedInIcon, GitHubIcon, MailIcon, ArrowIcon, GamepadIcon } from '../shared/Icons.jsx';
@@ -20,7 +20,7 @@ const NAV_IDS = NAV.map(([id]) => id);
 const scrollToId = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
 export function ProSite() {
-  useRevealAll('pro');
+  useRevealAll();
   return (
     <div className="pro">
       <ProNav />
@@ -47,8 +47,7 @@ function ProNav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const bar = useRef(null);
-  const onProgress = useCallback(() => setScrolled(scrollY > 24), []);
-  const active = useScrollSpy(NAV_IDS, 0.4, bar, onProgress);
+  const active = useScrollSpy(NAV_IDS, 0.4, bar, () => setScrolled(scrollY > 24));
 
   const jump = (id) => { setOpen(false); scrollToId(id); };
 
@@ -118,9 +117,10 @@ function Hero() {
           <span className="line">{[...first].map((c, i) => <span key={i} className="ch" style={{ '--d': i }}>{c}</span>)}</span>
           <span className="line outline">{[...last].map((c, i) => <span key={i} className="ch" style={{ '--d': i + first.length }}>{c}</span>)}</span>
         </h1>
-        <div className="hero__role" aria-live="polite">
+        <div className="hero__role">
           <span className="hero__role-prefix">I&apos;m a</span>
-          <span className="hero__role-window">
+          <span className="sr-only">{profile.roles.join(', ')}</span>
+          <span className="hero__role-window" aria-hidden="true">
             {profile.roles.map((r, i) => (
               <span key={r} className={`hero__role-word ${i === roleIdx ? 'on' : ''} ${i === (roleIdx - 1 + profile.roles.length) % profile.roles.length ? 'out' : ''}`}>{r}</span>
             ))}
@@ -236,11 +236,11 @@ function SectionHead({ num, title, kicker }) {
 /* ───────── EXPERIENCE ───────── */
 function Experience() {
   const ref = useRef(null);
-  const p = useScrollProgress(ref);
+  useScrollProgress(ref);
   return (
     <section className="section exp" id="experience">
       <SectionHead num="02" title="Experience" kicker="Where I've worked and studied." />
-      <div className="exp__list" ref={ref} style={{ '--p': p }}>
+      <div className="exp__list" ref={ref}>
         <span className="exp__rail" aria-hidden="true"><i /></span>
         {experience.map((e, i) => (
           <article key={e.title + e.date} className={`exp__item ${e.current ? 'is-current' : ''}`} data-reveal style={{ '--d': i }}>

@@ -1,21 +1,18 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { player, games } from '../data/hobbies.js';
-import { useRevealAll } from '../hooks/useReveal.js';
-import { useScrollSpy } from '../hooks/useScrollSpy.js';
+import { useRevealAll } from '../hooks/useRevealAll.js';
+import { useScrollSpy } from '../hooks/useScroll.js';
 import { useRoute } from '../shared/Router.jsx';
 import { Boot } from './Boot.jsx';
 import { Particles } from './Particles.jsx';
 import { Journey } from './Journey.jsx';
-import { Roster } from './Roster.jsx';
 import { KeepGoing } from './KeepGoing.jsx';
 import { GameGlyph } from './Glyphs.jsx';
-import { scenes, characters } from './assets.js';
 import './play.css';
 import './run.css';
 
 const SECTIONS = [
   { id: 'journey', label: 'The Run' },
-  ...(characters.length || import.meta.env.DEV ? [{ id: 'roster', label: 'Party' }] : []),
   { id: 'keep-going', label: 'Keep Going' },
 ];
 const SECTION_IDS = SECTIONS.map(s => s.id);
@@ -41,7 +38,6 @@ export default function PlaySite() {
       <main>
         <PlayHero />
         <Journey />
-        <Roster />
         <KeepGoing />
         <Credits />
       </main>
@@ -67,8 +63,7 @@ function Hud() {
   const xp = useRef(null);
   const [lvl, setLvl] = useState(player.level);
   const { go } = useRoute();
-  const onProgress = useCallback((p) => setLvl(player.level + Math.floor(p * 5)), []);
-  const active = useScrollSpy(SECTION_IDS, 0.45, xp, onProgress);
+  const active = useScrollSpy(SECTION_IDS, 0.45, xp, (p) => setLvl(player.level + Math.floor(p * 5)));
 
   return (
     <header className="hud">
@@ -91,7 +86,6 @@ function PlayHero() {
   const title = 'PLAYER TWO';
   return (
     <section className="p-hero" id="play-hero" data-cursor="#ff2e63">
-      <HeroMontage />
       <Particles />
       <div className="p-hero__vignette" aria-hidden="true" />
       <div className="p-hero__inner">
@@ -122,25 +116,6 @@ function PlayHero() {
         ))}</div>
       </div>
     </section>
-  );
-}
-
-/** Slow cross-fade through every scene image you've added (all games mixed). */
-function HeroMontage() {
-  const all = [];
-  const pools = [scenes.rift, scenes.rivals, scenes.facility];
-  for (let i = 0; pools.some(p => p[i]); i++) pools.forEach(p => p[i] && all.push(p[i]));
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    if (all.length < 2) return;
-    const t = setInterval(() => setI(n => (n + 1) % all.length), 5200);
-    return () => clearInterval(t);
-  }, [all.length]);
-  if (!all.length) return null;
-  return (
-    <div className="montage" aria-hidden="true">
-      {all.map((src, k) => <img key={src} src={src} alt="" className={k === i ? 'on' : ''} />)}
-    </div>
   );
 }
 

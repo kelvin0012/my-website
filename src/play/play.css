@@ -178,7 +178,8 @@
 .card--hint { padding: 20px; border: 1px dashed rgba(255,255,255,0.25); border-radius: 16px; font-family: var(--body); color: #b6aec0; display: grid; gap: 6px; }
 .card--hint code { color: var(--comic-y); }
 
-.lightbox { position: fixed; inset: 0; z-index: 1500; font-family: var(--hud); display: grid; place-items: center; padding: 60px 70px; background: rgba(4,3,8,0.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); animation: lb-in 0.35s ease; }
+.lightbox[open] { position: fixed; inset: 0; width: auto; height: auto; max-width: none; max-height: none; margin: 0; border: 0; color: inherit; font-family: var(--hud); display: grid; place-items: center; padding: 60px 70px; background: rgba(4,3,8,0.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); animation: lb-in 0.35s ease; }
+.lightbox::backdrop { background: transparent; }
 @keyframes lb-in { from { opacity: 0; } }
 .lightbox__stage { margin: 0; max-width: min(900px, 100%); max-height: 100%; display: grid; gap: 12px; justify-items: center; animation: lb-pop 0.5s var(--ease); }
 @keyframes lb-pop { from { opacity: 0; transform: scale(0.92) translateY(20px); } }
@@ -193,7 +194,7 @@
 .lightbox__nav--next { right: 14px; top: 50%; margin-top: -26px; }
 .lightbox__close { top: 16px; right: 16px; font-size: 18px; }
 .lightbox__count { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); font-size: 13px; letter-spacing: 0.3em; color: #9b8fa6; }
-@media (max-width: 600px) { .lightbox { padding: 60px 12px 90px; } .lightbox__nav { top: auto; bottom: 64px; margin: 0; } }
+@media (max-width: 600px) { .lightbox[open] { padding: 60px 12px 90px; } .lightbox__nav { top: auto; bottom: 64px; margin: 0; } }
 
 /* ═════════ CREDITS ═════════ */
 .credits { position: relative; overflow: hidden; padding: clamp(100px, 14vw, 180px) 16px 160px; text-align: center; display: grid; justify-items: center; gap: 20px; background: linear-gradient(#07060b, #000); }

@@ -1,11 +1,4 @@
-/* ═════════ HERO additions: montage + party ═════════ */
-.montage { position: absolute; inset: 0; z-index: -3; }
-.montage img {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0;
-  filter: saturate(1.15) brightness(0.45); transform: scale(1.12);
-  transition: opacity 1.8s ease, transform 7s linear;
-}
-.montage img.on { opacity: 1; transform: scale(1); }
+/* ═════════ HERO additions: party ═════════ */
 .party { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; margin: 0 auto 34px; opacity: 0; }
 .play.is-booted .party { animation: fade-up-p 0.9s var(--ease) 1.2s forwards; }
 .party__slot {
@@ -116,16 +109,7 @@
 .stop .stop__card[data-reveal].is-in { transform: none; }
 .stop .stop__card[data-reveal].is-in:hover { transform: translateY(-6px); }
 
-.stop__media { position: relative; height: 220px; overflow: hidden; }
-.stop__media img {
-  width: 100%; height: 130%; object-fit: cover; transform: translateY(calc(var(--par, 0) * -14%)) scale(1.05);
-  transition: transform 0.2s linear, filter 0.6s; filter: saturate(1.1);
-}
-.stop__card:hover .stop__media img { filter: saturate(1.35) brightness(1.08); }
-.stop__shade { position: absolute; inset: 0; background: linear-gradient(transparent 30%, rgba(8,6,12,0.95)), linear-gradient(90deg, color-mix(in srgb, var(--ga) 18%, transparent), transparent 60%); }
-
 .stop__body { position: relative; padding: 26px 28px 28px; }
-.has-img .stop__body { margin-top: -54px; }
 .stop__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; }
 .stop__num { font-weight: 700; padding: 3px 8px; background: var(--ga); color: #0a0a0a; }
 .stop__game { color: var(--ga); }
@@ -281,69 +265,3 @@
 .role__rot { font-family: var(--body); font-size: 12px; color: #c9c2d2; }
 .roles__why { margin: 12px 0 0; padding-left: 12px; border-left: 3px solid var(--rc); font-family: var(--body); color: #ece6f2; animation: tip-in 0.4s var(--ease); }
 @media (max-width: 520px) { .roles__row { grid-template-columns: 1fr; } .keycard__stage { grid-template-columns: 1fr; } }
-
-/* ═════════ ROSTER (character select) ═════════ */
-.roster { position: relative; overflow: hidden; isolation: isolate; padding: clamp(100px, 12vw, 160px) 16px 120px; text-align: center; }
-.roster__bg { position: absolute; inset: -40px; z-index: -1; }
-.roster__bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; filter: blur(40px) saturate(1.4) brightness(0.35); transform: scale(1.2); transition: opacity 1.2s ease; }
-.roster__bg img.on { opacity: 1; }
-.roster::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(var(--p-bg), transparent 25%, transparent 75%, var(--p-bg)); }
-.roster__step { font-size: 12px; letter-spacing: 0.4em; font-weight: 700; color: var(--ga); transition: color 0.6s; }
-.roster__title { margin: 8px 0 18px; font-size: clamp(40px, 7vw, 88px); text-transform: uppercase; line-height: 1; }
-.roster__filters { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid rgba(255,255,255,0.12); background: rgba(0,0,0,0.35); }
-.roster__filters button { padding: 8px 16px; font-size: 12px; letter-spacing: 0.2em; color: #9b8fa6; text-transform: uppercase; transition: all 0.3s; }
-.roster__filters button.on { color: #0a0a0a; background: var(--ga); }
-
-.roster__stage { position: relative; height: clamp(380px, 52vw, 560px); margin: 40px auto 0; max-width: 1200px; perspective: 1400px; outline: none; touch-action: pan-y; }
-.hero-card {
-  position: absolute; left: 50%; top: 50%; width: clamp(220px, 26vw, 320px); aspect-ratio: 3 / 4.2;
-  transform: translate(-50%, -50%) translateX(calc(var(--off) * clamp(150px, 22vw, 290px))) translateZ(calc(var(--abs) * -220px)) rotateY(calc(var(--off) * -28deg));
-  opacity: calc(1 - var(--abs) * 0.3); filter: brightness(calc(1 - var(--abs) * 0.35)) saturate(calc(1 - var(--abs) * 0.3));
-  z-index: calc(10 - var(--abs)); transition: transform 0.9s var(--ease), opacity 0.6s, filter 0.6s; transform-style: preserve-3d;
-}
-.hero-card.is-active { transform: translate(-50%, -50%) rotateY(calc(var(--px, 0) * 10deg)) rotateX(calc(var(--py, 0) * -8deg)); animation: hero-float 5s ease-in-out infinite; }
-@keyframes hero-float { 50% { translate: 0 -10px; } }
-.hero-card__frame { position: absolute; inset: 0; overflow: hidden; border-radius: 18px; border: 2px solid color-mix(in srgb, var(--ca) 60%, transparent); background: #0b0810; box-shadow: 0 30px 70px rgba(0,0,0,0.6); }
-.hero-card--rift .hero-card__frame { border-radius: 4px; clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px); }
-.hero-card--rivals .hero-card__frame { border: 4px solid #111; border-radius: 6px; box-shadow: 8px 8px 0 #111, 0 30px 70px rgba(0,0,0,0.6); }
-.hero-card--facility .hero-card__frame { border-radius: 2px; }
-.hero-card__frame img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); pointer-events: none; }
-.hero-card.is-active .hero-card__frame img { transform: scale(1.08) translate(calc(var(--px, 0) * -18px), calc(var(--py, 0) * -18px)); transition: transform 0.4s ease-out; }
-.hero-card__sheen { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.28) 45%, transparent 55%); background-size: 250% 100%; background-position: 150% 0; }
-.hero-card.is-active .hero-card__sheen { animation: sheen 3.5s ease-in-out infinite 0.6s; }
-@keyframes sheen { 0% { background-position: 150% 0; } 45%, 100% { background-position: -100% 0; } }
-.hero-card__aura { position: absolute; inset: -12%; z-index: -1; border-radius: 50%; background-size: cover; background-position: center; filter: blur(40px) saturate(2); opacity: 0; transition: opacity 0.8s; }
-.hero-card.is-active .hero-card__aura { opacity: 0.75; animation: aura 4s ease-in-out infinite; }
-@keyframes aura { 50% { transform: scale(1.08); opacity: 0.95; } }
-.hero-card__ring {
-  position: absolute; left: 50%; top: 50%; z-index: -1; width: 150%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; opacity: 0; transition: opacity 0.8s;
-  background: conic-gradient(from 0deg, transparent, var(--ca), transparent 30%, var(--cb), transparent 60%, var(--ca), transparent 90%);
-  -webkit-mask: radial-gradient(circle, transparent 60%, #000 61%, #000 63%, transparent 64%); mask: radial-gradient(circle, transparent 60%, #000 61%, #000 63%, transparent 64%);
-}
-.hero-card.is-active .hero-card__ring { opacity: 0.9; animation: ring-spin 9s linear infinite; }
-@keyframes ring-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
-.hero-card__motes { position: absolute; inset: 0; pointer-events: none; }
-.hero-card__motes i {
-  position: absolute; bottom: -10px; left: calc(var(--k) * 7.3%); width: 4px; height: 4px; border-radius: 50%; background: var(--ca); box-shadow: 0 0 10px var(--ca);
-  animation: mote calc(2.6s + var(--k) * 0.17s) ease-in infinite; animation-delay: calc(var(--k) * -0.37s);
-}
-.hero-card__motes i:nth-child(odd) { background: var(--cb); box-shadow: 0 0 10px var(--cb); }
-@keyframes mote { 0% { transform: translateY(0) scale(1); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-420px) translateX(14px) scale(0.3); opacity: 0; } }
-
-.roster__info { margin-top: 26px; display: grid; justify-items: center; gap: 8px; min-height: 120px; }
-.roster__game { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--ga); animation: tip-in 0.5s var(--ease); }
-.roster__game svg { width: 16px; height: 16px; }
-.roster__name { margin: 0; font-size: clamp(34px, 5vw, 64px); line-height: 1; color: #fff; }
-.roster__name span { display: inline-block; animation: name-in 0.7s var(--ease) both; animation-delay: calc(var(--i) * 35ms); }
-@keyframes name-in { from { opacity: 0; transform: translateY(60%) rotate(8deg); filter: blur(6px); } }
-.roster__role { margin: 0; font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; color: #c8bcd2; animation: tip-in 0.5s var(--ease) 0.2s both; }
-.roster__line { margin: 0; font-family: var(--body); font-style: italic; color: #e3dbe9; animation: tip-in 0.5s var(--ease) 0.3s both; }
-.roster__nav { display: inline-flex; align-items: center; gap: 18px; margin-top: 10px; font-size: 13px; letter-spacing: 0.25em; color: #9b8fa6; }
-.roster__nav button {
-  width: 46px; height: 46px; font-size: 24px; color: #fff; transition: all 0.3s var(--ease); background: rgba(255,255,255,0.08);
-  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-}
-.roster__nav button:hover { background: var(--ga); color: #0a0a0a; }
-.roster--empty { padding: 60px 16px; }
-.dev-hint { max-width: 640px; margin: 0 auto; padding: 18px 20px; border: 1px dashed rgba(255,255,255,0.25); font-family: var(--body); color: #b6aec0; line-height: 1.8; }
-.dev-hint code { color: var(--comic-y); margin: 0 4px; }

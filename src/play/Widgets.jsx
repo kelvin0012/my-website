@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { useReveal } from '../hooks/useReveal.js';
+import { useEffect, useRef, useState } from 'react';
 
 /* ─────────── LoL-style ability bar: my "kit" ─────────── */
 const KIT = [
@@ -115,36 +114,41 @@ const CHATS = [
   { msg: 'can I upgrade my plan without a new contract?', route: 'PLANS AGENT' },
   { msg: 'the app keeps logging me out', route: 'TECH SUPPORT AGENT' },
 ];
+// The whole animation as data: each frame is the lines on screen and how long they stay.
+const TERM_FRAMES = CHATS.flatMap(({ msg, route }) => {
+  const user = { k: 'u', t: '> user: ' + msg };
+  return [
+    ...[...msg].map((_, i) => ({ lines: [{ k: 'u', t: '> user: ' + msg.slice(0, i + 1) }], ms: i === msg.length - 1 ? 350 : 28 })),
+    { lines: [user, { k: 's', t: '> classifying intent ...' }], ms: 700 },
+    { lines: [user, { k: 's', t: '> classifying intent ... OK' }, { k: 'r', t: `> routed → ${route}` }], ms: 2200, routed: true },
+  ];
+});
+
 export function IntentTerminal() {
-  const [ref, inView] = useReveal({ threshold: 0.5 });
-  const [lines, setLines] = useState([]);
+  const ref = useRef(null);
+  const [visible, setVisible] = useState(false);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Reduced motion: start on, and stay at, the first finished routing.
+  const [frame, setFrame] = useState(() => (reduce ? TERM_FRAMES.findIndex(f => f.routed) : 0));
+
   useEffect(() => {
-    if (!inView) return;
-    let alive = true, t;
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const run = async () => {
-      const wait = (ms) => new Promise(r => { t = setTimeout(r, reduce ? 0 : ms); });
-      for (let n = 0; alive; n++) {
-        const c = CHATS[n % CHATS.length];
-        for (let i = 1; i <= c.msg.length && alive; i++) {
-          setLines([{ k: 'u', t: '> user: ' + c.msg.slice(0, i) }]);
-          await wait(28);
-        }
-        await wait(350);
-        setLines([{ k: 'u', t: '> user: ' + c.msg }, { k: 's', t: '> classifying intent ...' }]);
-        await wait(700);
-        setLines([{ k: 'u', t: '> user: ' + c.msg }, { k: 's', t: '> classifying intent ... OK' }, { k: 'r', t: `> routed → ${c.route}` }]);
-        await wait(2200);
-      }
-    };
-    run();
-    return () => { alive = false; clearTimeout(t); };
-  }, [inView]);
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.5 });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
+
+  // One timer per frame, only while on screen: scrolling away pauses, scrolling back resumes.
+  useEffect(() => {
+    if (!visible || reduce) return;
+    const t = setTimeout(() => setFrame(f => (f + 1) % TERM_FRAMES.length), TERM_FRAMES[frame].ms);
+    return () => clearTimeout(t);
+  }, [frame, visible, reduce]);
+
   return (
     <div className="term" ref={ref}>
       <div className="term__bar"><i /><i /><i /><span>site-k://intent-router</span></div>
       <pre className="term__body">
-        {lines.map((l, i) => <div key={i} className={`term__${l.k}`}>{l.t}</div>)}
+        {TERM_FRAMES[frame].lines.map((l, i) => <div key={i} className={`term__${l.k}`}>{l.t}</div>)}
         <span className="term__caret">█</span>
       </pre>
     </div>
